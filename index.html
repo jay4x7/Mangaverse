@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MangaVerse - Read Manga, Manhua & Manhwa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@700&display=swap');
+        
+        :root {
+            --primary: #e11d48;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.85)), url('https://picsum.photos/id/1015/1920/1080');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .manga-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .manga-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #e11d48;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+        
+        .chapter-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: #e11d48 #1f2937;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <!-- NAVBAR -->
+    <nav class="bg-zinc-900 border-b border-zinc-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-rose-600 rounded-xl flex items-center justify-center text-2xl font-bold">📖</div>
+                <div>
+                    <span class="text-3xl font-bold tracking-tighter">MangaVerse</span>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+                <a href="#" onclick="navigateTo('home')" class="nav-link text-white hover:text-rose-400">Home</a>
+                <a href="#" onclick="navigateTo('discover')" class="nav-link text-white hover:text-rose-400">Discover</a>
+                <a href="#" onclick="navigateTo('library')" class="nav-link text-white hover:text-rose-400">My Library</a>
+                <a href="#" onclick="navigateTo('news')" class="nav-link text-white hover:text-rose-400">News</a>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="relative w-72 hidden md:block">
+                    <input 
+                        type="text" 
+                        id="search-input"
+                        placeholder="Search manga, manhua..." 
+                        class="w-full bg-zinc-800 text-white border border-zinc-700 rounded-full py-3 px-5 pl-12 focus:outline-none focus:border-rose-500 transition-colors"
+                        onkeyup="if(event.key === 'Enter') searchManga()">
+                    <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+                </div>
+                <button onclick="toggleDarkMode()" class="w-10 h-10 flex items-center justify-center text-xl hover:bg-zinc-800 rounded-xl transition-colors">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button onclick="showDownloadModal()" 
+                        class="bg-rose-600 hover:bg-rose-700 px-6 py-2.5 rounded-2xl font-semibold flex items-center gap-2 transition-all active:scale-95">
+                    <i class="fas fa-download"></i>
+                    <span>Get App</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO / HOMEPAGE -->
+    <div id="home-section" class="hero-bg h-screen flex items-center relative">
+        <div class="max-w-5xl mx-auto px-6 text-center">
+            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-6 py-2 rounded-3xl mb-6 border border-white/20">
+                <span class="text-emerald-400 text-sm font-medium">✦ NEW CHAPTERS EVERY DAY</span>
+            </div>
+            
+            <h1 class="text-7xl md:text-8xl font-bold tracking-tighter mb-4 leading-none">
+                Your Next<br>Obsession Awaits
+            </h1>
+            <p class="text-xl text-zinc-300 max-w-lg mx-auto mb-10">
+                Discover, read, and collect thousands of manga, manhua, and manhwa. 
+                Beautifully designed for the ultimate reading experience.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="navigateTo('discover')" 
+                        class="bg-white text-black px-10 py-4 rounded-3xl font-semibold text-lg flex items-center justify-center gap-3 hover:bg-zinc-100 transition-all active:scale-95">
+                    <i class="fas fa-book-open"></i>
+                    Start Reading Free
+                </button>
+                <button onclick="showDownloadModal()" 
+                        class="border border-white/60 hover:border-white px-8 py-4 rounded-3xl font-medium text-lg flex items-center gap-3 transition-all">
+                    <i class="fas fa-android"></i>
+                    Download for Android
+                </button>
+            </div>
+            
+            <div class="mt-16 flex justify-center gap-8 text-sm opacity-75">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-check"></i>
+                    <span>10,000+ Titles</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-check"></i>
+                    <span>Daily Updates</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-check"></i>
+                    <span>Offline Reading</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Floating manga preview -->
+        <div class="absolute bottom-10 right-10 hidden lg:block">
+            <div class="bg-zinc-900/80 backdrop-blur-xl p-3 rounded-3xl shadow-2xl border border-white/10 w-64">
+                <img src="https://picsum.photos/id/201/600/400" alt="Solo Leveling" 
+                     class="rounded-2xl w-full h-80 object-cover mb-3">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-semibold">Solo Leveling</div>
+                        <div class="text-xs text-emerald-400">Chapter 214 • Just now</div>
+                    </div>
+                    <button onclick="readNowDemo()" 
+                            class="bg-rose-600 text-xs px-6 py-2 rounded-2xl font-medium">Read Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRENDING SECTION -->
+    <div class="max-w-7xl mx-auto px-6 py-16">
+        <div class="flex items-end justify-between mb-8">
+            <div>
+                <span class="text-rose-400 text-sm font-medium tracking-widest">🔥 HOT RIGHT NOW</span>
+                <h2 class="text-4xl font-bold">Trending This Week</h2>
+            </div>
+            <a href="#" onclick="navigateTo('discover')" class="text-rose-400 hover:text-rose-300 flex items-center gap-2 text-sm font-medium">
+                View all <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6" id="trending-grid">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- GENRES -->
+    <div class="bg-zinc-900 py-16">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-bold mb-8">Explore by Genre</h2>
+            <div class="grid grid-cols-3 md:grid-cols-6 gap-4">
+                <div onclick="filterByGenre('Action')" class="genre-card bg-zinc-800 hover:bg-rose-900/30 p-8 rounded-3xl text-center cursor-pointer transition-all border border-transparent hover:border-rose-500">
+                    <div class="text-5xl mb-4">⚔️</div>
+                    <div class="font-semibold">Action</div>
+                </div>
+                <div onclick="filterByGenre('Romance')" class="genre-card bg-zinc-800 hover:bg-rose-900/30 p-8 rounded-3xl text-center cursor-pointer transition-all border border-transparent hover:border-rose-500">
+                    <div class="text-5xl mb-4">💕</div>
+                    <div class="font-semibold">Romance</div>
+                </div>
+                <div onclick="filterByGenre('Fantasy')" class="genre-card bg-zinc-800 hover:bg-rose-900/30 p-8 rounded-3xl text-center cursor-pointer transition-all border border-transparent hover:border-rose-500">
+                    <div class="text-5xl mb-4">🧙</div>
+                    <div class="font-semibold">Fantasy</div>
+                </div>
+                <div onclick="filterByGenre('Horror')" class="genre-card bg-zinc-800 hover:bg-rose-900/30 p-8 rounded-3xl text-center cursor-pointer transition-all border border-transparent hover:border-rose-500">
+                    <div class="text-5xl mb-4">👻</div>
+                    <div class="font-semibold">Horror</div>
+                </div>
+                <div onclick="filterByGenre('Comedy')" class="genre-card bg-zinc-800 hover:bg-rose-900/30 p-8 rounded-3xl text-center cursor-pointer transition-all border border-transparent hover:border-rose-500">
+                    <div class="text-5xl mb-4">😂</div>
+                    <div class="font-semibold">Comedy</div>
+                </div>
+                <div onclick="filterByGenre('SciFi')" class="genre-card bg-zinc-800 hover:bg-rose-900/30 p-8 rounded-3xl text-center cursor-pointer transition-all border border-transparent hover:border-rose-500">
+                    <div class="text-5xl mb-4">🚀</div>
+                    <div class="font-semibold">Sci-Fi</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DISCOVER SECTION -->
+    <div id="discover-section" class="max-w-7xl mx-auto px-6 py-16 hidden">
+        <h2 class="text-4xl font-bold mb-8">Discover New Titles</h2>
+        <div class="flex gap-4 mb-8 flex-wrap" id="genre-filters">
+            <!-- JS populated -->
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" id="discover-grid">
+            <!-- JS populated -->
+        </div>
+    </div>
+
+    <!-- DOWNLOAD SECTION -->
+    <div id="download-section" class="hidden max-w-4xl mx-auto px-6 py-20">
+        <div class="bg-gradient-to-br from-zinc-900 to-zinc-950 border border-zinc-700 rounded-3xl p-12 text-center">
+            <div class="mx-auto w-24 h-24 bg-rose-100 text-rose-600 rounded-3xl flex items-center justify-center text-6xl mb-8">📱</div>
+            
+            <h2 class="text-5xl font-bold mb-4">Download MangaVerse</h2>
+            <p class="text-zinc-400 text-xl max-w-md mx-auto mb-10">
+                Get the full native experience with offline downloads, faster loading, and dark mode.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                <div onclick="downloadAPK()" 
+                     class="cursor-pointer group bg-black border border-zinc-700 hover:border-emerald-400 w-72 p-6 rounded-3xl transition-all flex flex-col items-center">
+                    <i class="fab fa-android text-6xl mb-4 text-emerald-400"></i>
+                    <div class="font-medium text-lg">Android APK</div>
+                    <div class="text-emerald-400 text-sm mt-1">v4.2.1 • 48 MB</div>
+                    <div class="mt-6 text-xs bg-zinc-900 group-hover:bg-emerald-900 px-6 py-2 rounded-2xl">Download Now</div>
+                </div>
+                
+                <div class="text-zinc-500">or</div>
+                
+                <div class="cursor-pointer group bg-black border border-zinc-700 hover:border-blue-400 w-72 p-6 rounded-3xl transition-all flex flex-col items-center">
+                    <i class="fab fa-apple text-6xl mb-4 text-blue-400"></i>
+                    <div class="font-medium text-lg">iOS (Coming Soon)</div>
+                    <div class="text-zinc-500 text-sm mt-1">Beta access available</div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-xs text-zinc-500 flex justify-center gap-8">
+                <div>✅ No ads in premium</div>
+                <div>✅ Auto-sync library</div>
+                <div>✅ Custom reader themes</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-black py-16 border-t border-zinc-900">
+        <div class="max-w-7xl mx-auto px-6 text-center text-zinc-500 text-sm">
+            <div class="flex justify-center gap-8 mb-8">
+                <a href="#" class="hover:text-white">About</a>
+                <a href="#" class="hover:text-white">Privacy</a>
+                <a href="#" class="hover:text-white">Terms</a>
+                <a href="#" onclick="showDownloadModal()" class="hover:text-white">Download</a>
+            </div>
+            <p>&copy; 2026 MangaVerse • Made for manga lovers</p>
+        </div>
+    </footer>
+
+    <!-- DOWNLOAD MODAL -->
+    <div id="download-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xl z-[100] flex items-center justify-center">
+        <div class="bg-zinc-900 max-w-md w-full mx-4 rounded-3xl overflow-hidden">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-semibold">Get the App</h3>
+                    <button onclick="hideDownloadModal()" class="text-3xl leading-none text-zinc-400 hover:text-white">×</button>
+                </div>
+                
+                <div class="space-y-6">
+                    <div onclick="downloadAPK()" class="flex gap-5 items-center p-5 bg-zinc-800 hover:bg-zinc-700 rounded-2xl cursor-pointer transition-colors">
+                        <div class="w-16 h-16 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center text-4xl">🤖</div>
+                        <div class="flex-1">
+                            <div class="font-semibold text-lg">Android</div>
+                            <div class="text-sm text-zinc-400">Direct APK • Works on all Android devices</div>
+                        </div>
+                        <button class="bg-emerald-600 px-7 py-3 rounded-2xl text-sm font-medium">Download</button>
+                    </div>
+                    
+                    <div class="flex gap-5 items-center p-5 bg-zinc-800 hover:bg-zinc-700 rounded-2xl cursor-not-allowed opacity-60">
+                        <div class="w-16 h-16 bg-blue-500/10 text-blue-400 rounded-2xl flex items-center justify-center text-4xl"></div>
+                        <div class="flex-1">
+                            <div class="font-semibold text-lg">iOS</div>
+                            <div class="text-sm text-zinc-400">Coming to App Store soon</div>
+                        </div>
+                        <button class="bg-zinc-700 px-7 py-3 rounded-2xl text-sm font-medium">Notify Me</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-zinc-950 p-6 text-center text-xs text-zinc-500">
+                Version 4.2.1 • Requires Android 8.0+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script already included
+        
+        function populateTrending() {
+            const titles = [
+                {title: "Solo Leveling", img: "https://picsum.photos/id/201/300/420", chapter: "Ch. 214"},
+                {title: "Jujutsu Kaisen", img: "https://picsum.photos/id/237/300/420", chapter: "Ch. 278"},
+                {title: "Tower of God", img: "https://picsum.photos/id/180/300/420", chapter: "S2 Ch. 145"},
+                {title: "The Beginning After the End", img: "https://picsum.photos/id/251/300/420", chapter: "Ch. 189"},
+                {title: "Wind Breaker", img: "https://picsum.photos/id/133/300/420", chapter: "Ch. 512"},
+            ]
+            
+            let html = ''
+            titles.forEach((m, i) => {
+                html += `
+                    <div onclick="openManga(${i})" class="manga-card bg-zinc-900 rounded-3xl overflow-hidden cursor-pointer">
+                        <div class="relative">
+                            <img src="${m.img}" class="w-full h-80 object-cover">
+                            <div class="absolute top-3 right-3 bg-black/70 text-xs px-3 py-1 rounded-2xl">${m.chapter}</div>
+                        </div>
+                        <div class="p-4">
+                            <div class="font-semibold line-clamp-1">${m.title}</div>
+                            <div class="text-xs text-emerald-400 mt-1">Trending #${i+1}</div>
+                        </div>
+                    </div>
+                `
+            })
+            document.getElementById('trending-grid').innerHTML = html
+        }
+        
+        function populateDiscover() {
+            const mangas = [
+                {title: "Omniscient Reader", img: "https://picsum.photos/id/201/300/420", genre: "Action"},
+                {title: "Eleceed", img: "https://picsum.photos/id/180/300/420", genre: "Fantasy"},
+                {title: "Lookism", img: "https://picsum.photos/id/133/300/420", genre: "Drama"},
+                {title: "Nano Machine", img: "https://picsum.photos/id/251/300/420", genre: "Action"},
+                {title: "Return of the Mount Hua Sect", img: "https://picsum.photos/id/1015/300/420", genre: "Martial Arts"},
+                {title: "The Breaker", img: "https://picsum.photos/id/237/300/420", genre: "Action"},
+            ]
+            
+            let html = ''
+            mangas.forEach(m => {
+                html += `
+                    <div class="manga-card bg-zinc-900 rounded-3xl overflow-hidden cursor-pointer" onclick="alert('Opening ${m.title} in reader... (demo)')">
+                        <img src="${m.img}" class="w-full aspect-[5/7] object-cover">
+                        <div class="p-4">
+                            <div class="font-medium">${m.title}</div>
+                            <div class="text-rose-400 text-xs">${m.genre}</div>
+                        </div>
+                    </div>
+                `
+            })
+            document.getElementById('discover-grid').innerHTML = html
+        }
+        
+        function showDownloadModal() {
+            document.getElementById('download-modal').classList.remove('hidden')
+            document.getElementById('download-modal').classList.add('flex')
+        }
+        
+        function hideDownloadModal() {
+            const modal = document.getElementById('download-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        function downloadAPK() {
+            alert("📥 Downloading MangaVerse v4.2.1 APK...\n\n(In a real app this would trigger a real download)")
+            hideDownloadModal()
+        }
+        
+        function navigateTo(section) {
+            document.getElementById('home-section').classList.add('hidden')
+            document.getElementById('discover-section').classList.add('hidden')
+            document.getElementById('download-section').classList.add('hidden')
+            
+            if (section === 'home') {
+                document.getElementById('home-sec
